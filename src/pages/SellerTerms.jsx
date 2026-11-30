@@ -1,11 +1,29 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import * as F from '../lib/firebase.js'
 import { useLanguage } from '../lib/language.jsx'
 import useTitle from '../lib/useTitle.js'
 
 export default function SellerTerms() {
   const { lang } = useLanguage()
   const ru = lang === 'ru'
-  useTitle(ru ? 'Правила для мастеров-продавцов' : '입점 및 상품 등록 안내')
+  const [pageContent, setPageContent] = useState(null)
+  useEffect(() => {
+    if (!F.isFirebase) return
+    let active = true
+    F.getDoc(F.doc(F.db, 'siteSettings', 'legalPages')).then((snap) => {
+      if (active && snap.exists()) setPageContent(snap.data().pages?.sellerTerms || null)
+    }).catch((error) => console.error('Seller terms load error:', error))
+    return () => { active = false }
+  }, [])
+  const customTitle = pageContent ? (ru ? (pageContent.titleRu || pageContent.titleKo) : (pageContent.titleKo || pageContent.titleRu)) : (ru ? 'Правила для мастеров-продавцов' : '입점 및 상품 등록 안내')
+  const customBody = pageContent && (ru ? (pageContent.bodyRu || pageContent.bodyKo) : (pageContent.bodyKo || pageContent.bodyRu))
+  useTitle(customTitle)
+  if (customBody) return <div className="wrap sec" style={{ maxWidth: 820, lineHeight: 1.8 }}>
+    <h1 style={{ fontSize: '1.7rem', marginBottom: 18 }}>{customTitle}</h1>
+    <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{customBody}</div>
+    <p style={{ marginTop: 28 }}><Link className="btn ghost" to="/mypage?tab=master">{ru ? 'Вернуться в кабинет мастера' : '작가 페이지로 돌아가기'}</Link></p>
+  </div>
   const sections = ru ? [
     ['1. Статус платформы и расчёты', 'Платформа предназначена для информационного представления работ мастеров и выступает информационным посредником (통신판매중개자), а не стороной сделки купли-продажи. Платформа не принимает оплату покупателей и не взимает комиссию с продаж через этот раздел. Переговоры об условиях заказа, оплате, доставке, возврате и обмене ведутся непосредственно между мастером и покупателем.'],
     ['2. Правовые и налоговые обязанности мастера', 'Мастер самостоятельно проверяет и исполняет обязанности по регистрации бизнеса (사업자등록), уведомлению о дистанционной торговле (통신판매업 신고), налоговой отчётности и уплате налогов, если такие обязанности применимы к его деятельности по законодательству Республики Корея. Необходимость регистрации и уведомления зависит от фактического характера, регулярности и объёма деятельности; платформа не определяет индивидуальный налоговый статус мастера.'],
