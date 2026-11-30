@@ -52,7 +52,16 @@ function AuthForms({ tab, go }) {
         <label>이메일<input className="field" type="email" name="email" required autoComplete="email" /></label>
         {tab !== 'find' && <label>비밀번호{tab === 'signup' ? ' (8자 이상)' : ''}<input className="field" type="password" name="pw" required minLength={tab === 'signup' ? 8 : undefined} autoComplete={tab === 'login' ? 'current-password' : 'new-password'} /></label>}
         {tab === 'signup' && <label>비밀번호 확인<input className="field" type="password" name="pw2" required minLength={8} /></label>}
-        {tab === 'signup' && <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44 }}><input type="checkbox" required style={{ width: 20, height: 20, accentColor: 'var(--pt)' }} />이용약관과 개인정보 수집에 동의합니다.</label>}
+        {tab === 'signup' && <div style={{ display: 'grid', gap: 12, margin: '8px 0 14px' }}>
+          <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44, lineHeight: 1.6 }}>
+            <input type="checkbox" name="agreeTermsCommunity" required style={{ width: 20, height: 20, minWidth: 20, marginTop: 2, accentColor: 'var(--pt)' }} />
+            <span>{isRu ? <><b>[Обязательно]</b> Я согласен(на) с <Link className="more" to="/info?t=이용약관" target="_blank" rel="noreferrer">Условиями использования</Link> и <Link className="more" to="/info?t=커뮤니티 및 갤러리 이용 규칙" target="_blank" rel="noreferrer">Правилами сообщества и галереи</Link>.</> : <><b>[필수]</b> <Link className="more" to="/info?t=이용약관" target="_blank" rel="noreferrer">이용약관</Link> 및 <Link className="more" to="/info?t=커뮤니티 및 갤러리 이용 규칙" target="_blank" rel="noreferrer">커뮤니티 운영정책</Link>에 동의합니다.</>}</span>
+          </label>
+          <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44, lineHeight: 1.6 }}>
+            <input type="checkbox" name="agreePrivacy" required style={{ width: 20, height: 20, minWidth: 20, marginTop: 2, accentColor: 'var(--pt)' }} />
+            <span>{isRu ? <><b>[Обязательно]</b> Я согласен(на) на <Link className="more" to="/info?t=개인정보처리방침" target="_blank" rel="noreferrer">сбор и использование персональных данных</Link>.</> : <><b>[필수]</b> <Link className="more" to="/info?t=개인정보처리방침" target="_blank" rel="noreferrer">개인정보 수집 및 이용</Link>에 동의합니다.</>}</span>
+          </label>
+        </div>}
         <button className="btn" type="submit" disabled={submitting} aria-busy={submitting} style={submitting ? { opacity: 0.7, cursor: 'wait' } : undefined}>{submitting ? (isRu ? 'Обрабатывается… Пожалуйста, подождите' : '처리 중… 잠시만 기다려 주세요') : ({ login: '로그인', signup: '가입하기', find: '안내 메일 받기' }[tab])}</button>
         {pendingVerification && <button type="button" className="btn ghost" onClick={async (e) => { const form = e.currentTarget.form; try { await resendVerification(form.email.value.trim(), form.pw.value); toast('인증 메일을 다시 보냈어요. 받은편지함과 스팸함을 확인해 주세요.') } catch (err) { console.error(err); toast(err?.message || '인증 메일을 보내지 못했어요.') } }}>{'인증 메일 다시 보내기'}</button>}
         <p style={{ textAlign: 'center' }}>
