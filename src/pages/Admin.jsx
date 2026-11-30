@@ -34,7 +34,8 @@ export default function Admin() {
     terms: { titleRu: 'Условия использования', titleKo: '이용약관', bodyRu: '', bodyKo: '' },
     privacy: { titleRu: 'Политика конфиденциальности', titleKo: '개인정보 처리방침', bodyRu: '', bodyKo: '' },
     shipping: { titleRu: 'Доставка и обмен', titleKo: '배송·교환 안내', bodyRu: '', bodyKo: '' },
-    sellerTerms: { titleRu: 'Условия для мастеров-продавцов', titleKo: '작가 입점 및 상품 등록 안내', bodyRu: '', bodyKo: '' }
+    sellerTerms: { titleRu: 'Условия для мастеров-продавцов', titleKo: '작가 입점 및 상품 등록 안내', bodyRu: '', bodyKo: '' },
+    communityRules: { titleRu: 'Правила пользования сообществом и галереей', titleKo: '커뮤니티 및 갤러리 이용 규칙', bodyRu: '', bodyKo: '' }
   })
   const [designSaving, setDesignSaving] = useState(false)
   const [designImageUploading, setDesignImageUploading] = useState(null)
@@ -2547,13 +2548,14 @@ const deleteArticle = async (article) => {
       </section>}
       {activeSection === 'legalPages' && <section style={{ maxWidth: 820 }}>
         <h2>{lang === 'ru' ? 'Редактирование юридических страниц' : '이용 안내 페이지 편집'}</h2>
-        <p className="muted">{lang === 'ru' ? 'Здесь можно менять заголовки и полный текст четырёх страниц. Русский и корейский тексты редактируются отдельно. Переносы строк сохраняются.' : '4개 페이지의 제목과 전체 내용을 수정할 수 있습니다. 러시아어와 한국어 내용을 각각 편집하며 줄바꿈은 그대로 표시됩니다.'}</p>
+        <p className="muted">{lang === 'ru' ? 'Здесь можно менять заголовки и полный текст пяти страниц. Русский и корейский тексты редактируются отдельно. Переносы строк сохраняются.' : '5개 페이지의 제목과 전체 내용을 수정할 수 있습니다. 러시아어와 한국어 내용을 각각 편집하며 줄바꿈은 그대로 표시됩니다.'}</p>
         <div style={{ display: 'grid', gap: 24, marginTop: 18 }}>
           {[
             ['terms', 'Условия использования', '이용약관'],
             ['privacy', 'Политика конфиденциальности', '개인정보 처리방침'],
             ['shipping', 'Доставка и обмен', '배송·교환 안내'],
-            ['sellerTerms', 'Условия для мастеров-продавцов', '작가 입점 및 상품 등록 안내']
+            ['sellerTerms', 'Условия для мастеров-продавцов', '작가 입점 및 상품 등록 안내'],
+            ['communityRules', 'Правила пользования сообществом и галереей', '커뮤니티 및 갤러리 이용 규칙']
           ].map(([key, ruTitle, koTitle]) => <article key={key} style={{ border: '1px solid #E5DCD2', borderRadius: 12, padding: 16, background: '#fff' }}>
             <h3 style={{ marginTop: 0 }}>{lang === 'ru' ? ruTitle : koTitle}</h3>
             <label>{lang === 'ru' ? 'Заголовок на русском' : '러시아어 제목'}<input className="field" value={legalForm[key].titleRu} onChange={(e) => setLegalForm((p) => ({ ...p, [key]: { ...p[key], titleRu: e.target.value } }))} /></label>
