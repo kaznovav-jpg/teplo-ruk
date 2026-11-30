@@ -29,6 +29,13 @@ export default function Admin() {
   const [supportSaving, setSupportSaving] = useState(false)
   const [footerForm, setFooterForm] = useState({"descriptionRu":"Мы делимся теплом вещей ручной работы и знаниями, созданными с душой.","descriptionKo":"한 땀 한 땀 손으로 만든 따뜻한 물건과 배움을 전합니다.","instagram":"","blog":"","youtube":"","termsLabelRu":"Условия использования","termsLabelKo":"이용약관","privacyLabelRu":"Политика конфиденциальности","privacyLabelKo":"개인정보처리방침","shippingLabelRu":"Доставка и обмен","shippingLabelKo":"배송·교환 안내","termsUrl":"/info?t=이용약관","privacyUrl":"/info?t=개인정보처리방침","shippingUrl":"/info?t=배송·교환 안내","companyNameRu":"Тепло Рук","companyNameKo":"손길의 온기","representative":"홍길동","businessNumber":"000-00-00000","ecommerceNumber":"제0000-경기-0000호","addressRu":"Кёнгидо, г. Хвасон (пример адреса)","addressKo":"경기도 화성시 (샘플 주소)","copyrightRu":"© 2026 Handmade. Все права защищены.","copyrightKo":"© 2026 Handmade. All rights reserved."})
   const [footerSaving, setFooterSaving] = useState(false)
+  const [legalSaving, setLegalSaving] = useState(false)
+  const [legalForm, setLegalForm] = useState({
+    terms: { titleRu: 'Условия использования', titleKo: '이용약관', bodyRu: '', bodyKo: '' },
+    privacy: { titleRu: 'Политика конфиденциальности', titleKo: '개인정보 처리방침', bodyRu: '', bodyKo: '' },
+    shipping: { titleRu: 'Доставка и обмен', titleKo: '배송·교환 안내', bodyRu: '', bodyKo: '' },
+    sellerTerms: { titleRu: 'Условия для мастеров-продавцов', titleKo: '작가 입점 및 상품 등록 안내', bodyRu: '', bodyKo: '' }
+  })
   const [designSaving, setDesignSaving] = useState(false)
   const [designImageUploading, setDesignImageUploading] = useState(null)
   const [designForm, setDesignForm] = useState({
@@ -88,6 +95,15 @@ export default function Admin() {
   }, [isFirebase])
   useEffect(() => {
     if (!isFirebase) return
+    F.getDoc(F.doc(F.db, 'siteSettings', 'legalPages')).then((snap) => {
+      if (snap.exists()) {
+        const saved = snap.data().pages || {}
+        setLegalForm((prev) => Object.fromEntries(Object.keys(prev).map((key) => [key, { ...prev[key], ...(saved[key] || {}) }])))
+      }
+    }).catch((error) => console.error('Legal pages load error:', error))
+  }, [isFirebase])
+  useEffect(() => {
+    if (!isFirebase) return
     F.getDoc(F.doc(F.db, 'siteSettings', 'design')).then((snap) => {
       if (snap.exists()) setDesignForm((prev) => ({ ...prev, ...snap.data() }))
     }).catch((error) => console.error('Site design settings load error:', error))
@@ -115,6 +131,17 @@ export default function Admin() {
       const url = await uploadImage(file)
       if (url) setDesignForm((prev) => ({ ...prev, slides: prev.slides.map((slide, i) => i === index ? { ...slide, image: url } : slide) }))
     } finally { setDesignImageUploading(null) }
+  }
+  const saveLegalPages = async () => {
+    if (!isFirebase) { alert('Firebase 연결이 필요합니다.'); return }
+    setLegalSaving(true)
+    try {
+      await F.setDoc(F.doc(F.db, 'siteSettings', 'legalPages'), { pages: legalForm, updatedAt: new Date().toISOString() }, { merge: true })
+      alert(lang === 'ru' ? 'Тексты юридических страниц сохранены.' : '이용 안내 페이지 내용이 저장되었습니다.')
+    } catch (error) {
+      console.error('Legal pages save error:', error)
+      alert(lang === 'ru' ? 'Не удалось сохранить тексты страниц.' : '페이지 내용을 저장하지 못했습니다.')
+    } finally { setLegalSaving(false) }
   }
   const saveFooterDetails = async () => {
     if (!isFirebase) { alert('Firebase 연결이 필요합니다.'); return }
@@ -897,7 +924,8 @@ const deleteArticle = async (article) => {
           { id: 'bank', ru: 'Банковские реквизиты', ko: '입금 계좌 관리', icon: '₩' },
           { id: 'support', ru: 'Служба поддержки', ko: '고객센터 정보', icon: '☎' },
           { id: 'design', ru: 'Меню и главный баннер', ko: '메뉴 및 메인 배너', icon: '▣' },
-          { id: 'footer', ru: 'Нижняя часть сайта', ko: '사이트 하단 정보', icon: '▤' }
+          { id: 'footer', ru: 'Нижняя часть сайта', ko: '사이트 하단 정보', icon: '▤' },
+          { id: 'legalPages', ru: 'Юридические страницы', ko: '이용 안내 페이지', icon: '§' }
         ].map((item) => (
           <button
             key={item.id}
@@ -2516,6 +2544,25 @@ const deleteArticle = async (article) => {
           <label>{lang === 'ru' ? 'Текст об авторских правах (корейский)' : '저작권 문구 (한국어)'}<input className="field" value={footerForm.copyrightKo} onChange={(e) => setFooterForm((p) => ({ ...p, copyrightKo: e.target.value }))} /></label>
           <button type="button" className="btn" disabled={footerSaving} onClick={saveFooterDetails}>{footerSaving ? (lang === 'ru' ? 'Сохранение…' : '저장 중…') : (lang === 'ru' ? 'Сохранить нижнюю часть сайта' : '사이트 하단 정보 저장')}</button>
         </div>
+      </section>}
+      {activeSection === 'legalPages' && <section style={{ maxWidth: 820 }}>
+        <h2>{lang === 'ru' ? 'Редактирование юридических страниц' : '이용 안내 페이지 편집'}</h2>
+        <p className="muted">{lang === 'ru' ? 'Здесь можно менять заголовки и полный текст четырёх страниц. Русский и корейский тексты редактируются отдельно. Переносы строк сохраняются.' : '4개 페이지의 제목과 전체 내용을 수정할 수 있습니다. 러시아어와 한국어 내용을 각각 편집하며 줄바꿈은 그대로 표시됩니다.'}</p>
+        <div style={{ display: 'grid', gap: 24, marginTop: 18 }}>
+          {[
+            ['terms', 'Условия использования', '이용약관'],
+            ['privacy', 'Политика конфиденциальности', '개인정보 처리방침'],
+            ['shipping', 'Доставка и обмен', '배송·교환 안내'],
+            ['sellerTerms', 'Условия для мастеров-продавцов', '작가 입점 및 상품 등록 안내']
+          ].map(([key, ruTitle, koTitle]) => <article key={key} style={{ border: '1px solid #E5DCD2', borderRadius: 12, padding: 16, background: '#fff' }}>
+            <h3 style={{ marginTop: 0 }}>{lang === 'ru' ? ruTitle : koTitle}</h3>
+            <label>{lang === 'ru' ? 'Заголовок на русском' : '러시아어 제목'}<input className="field" value={legalForm[key].titleRu} onChange={(e) => setLegalForm((p) => ({ ...p, [key]: { ...p[key], titleRu: e.target.value } }))} /></label>
+            <label>{lang === 'ru' ? 'Заголовок на корейском' : '한국어 제목'}<input className="field" value={legalForm[key].titleKo} onChange={(e) => setLegalForm((p) => ({ ...p, [key]: { ...p[key], titleKo: e.target.value } }))} /></label>
+            <label>{lang === 'ru' ? 'Полный текст на русском' : '러시아어 전체 내용'}<textarea className="field" rows={10} value={legalForm[key].bodyRu} onChange={(e) => setLegalForm((p) => ({ ...p, [key]: { ...p[key], bodyRu: e.target.value } }))} placeholder={lang === 'ru' ? 'Введите текст страницы на русском языке…' : '러시아어 페이지 내용을 입력하세요…'} /></label>
+            <label>{lang === 'ru' ? 'Полный текст на корейском' : '한국어 전체 내용'}<textarea className="field" rows={10} value={legalForm[key].bodyKo} onChange={(e) => setLegalForm((p) => ({ ...p, [key]: { ...p[key], bodyKo: e.target.value } }))} placeholder={lang === 'ru' ? 'Введите текст страницы на корейском языке…' : '한국어 페이지 내용을 입력하세요…'} /></label>
+          </article>)}
+        </div>
+        <button type="button" className="btn" disabled={legalSaving} onClick={saveLegalPages} style={{ marginTop: 20 }}>{legalSaving ? (lang === 'ru' ? 'Сохранение…' : '저장 중…') : (lang === 'ru' ? 'Сохранить все юридические страницы' : '이용 안내 페이지 저장')}</button>
       </section>}
       {activeSection === 'support' && <section style={{ maxWidth: 620 }}>
         <h2>{lang === 'ru' ? 'Данные службы поддержки' : '고객센터 정보 관리'}</h2>
