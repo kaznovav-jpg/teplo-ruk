@@ -178,6 +178,7 @@ const postTime = (p) => {
 }
 
 export function Community() {
+  const { lang } = useLanguage()
   useTitle('포토 포럼·커뮤니티')
   const [sp] = useSearchParams(), nav = useNavigate(), { user, toast } = useApp(), { all, likeN } = useAll()
   const [b, setB] = useState(sp.get('board') || 'wip')
