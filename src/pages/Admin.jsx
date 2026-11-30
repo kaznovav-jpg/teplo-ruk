@@ -144,6 +144,21 @@ export default function Admin() {
       alert(lang === 'ru' ? 'Не удалось сохранить тексты страниц.' : '페이지 내용을 저장하지 못했습니다.')
     } finally { setLegalSaving(false) }
   }
+
+  const saveCommunityRules = async () => {
+    if (!isFirebase) { alert('Firebase 연결이 필요합니다.'); return }
+    setLegalSaving(true)
+    try {
+      await F.setDoc(F.doc(F.db, 'siteSettings', 'legalPages'), {
+        pages: { communityRules: legalForm.communityRules },
+        updatedAt: new Date().toISOString()
+      }, { merge: true })
+      alert(lang === 'ru' ? 'Правила сообщества и галереи сохранены.' : '커뮤니티 및 갤러리 이용 규칙이 저장되었습니다.')
+    } catch (error) {
+      console.error('Community rules save error:', error)
+      alert(lang === 'ru' ? 'Не удалось сохранить правила сообщества и галереи.' : '커뮤니티 및 갤러리 규칙을 저장하지 못했습니다.')
+    } finally { setLegalSaving(false) }
+  }
   const saveFooterDetails = async () => {
     if (!isFirebase) { alert('Firebase 연결이 필요합니다.'); return }
     setFooterSaving(true)
@@ -1548,6 +1563,16 @@ const deleteArticle = async (article) => {
             </div>
           )
         })()}
+        <section style={{ maxWidth: 820, marginTop: 30, paddingTop: 24, borderTop: '1px solid #E5DCD2' }}>
+          <h3>{lang === 'ru' ? 'Правила пользования сообществом и галереей' : '커뮤니티 및 갤러리 이용 규칙'}</h3>
+          <div style={{ display: 'grid', gap: 12, marginTop: 16 }}>
+            <label>{lang === 'ru' ? 'Заголовок на русском' : '러시아어 제목'}<input className="field" value={legalForm.communityRules.titleRu} onChange={(e) => setLegalForm((p) => ({ ...p, communityRules: { ...p.communityRules, titleRu: e.target.value } }))} /></label>
+            <label>{lang === 'ru' ? 'Заголовок на корейском' : '한국어 제목'}<input className="field" value={legalForm.communityRules.titleKo} onChange={(e) => setLegalForm((p) => ({ ...p, communityRules: { ...p.communityRules, titleKo: e.target.value } }))} /></label>
+            <label>{lang === 'ru' ? 'Полный текст на русском' : '러시아어 전체 내용'}<textarea className="field" rows={10} value={legalForm.communityRules.bodyRu} onChange={(e) => setLegalForm((p) => ({ ...p, communityRules: { ...p.communityRules, bodyRu: e.target.value } }))} placeholder={lang === 'ru' ? 'Введите текст правил на русском языке…' : '러시아어 규칙 내용을 입력하세요…'} /></label>
+            <label>{lang === 'ru' ? 'Полный текст на корейском' : '한국어 전체 내용'}<textarea className="field" rows={10} value={legalForm.communityRules.bodyKo} onChange={(e) => setLegalForm((p) => ({ ...p, communityRules: { ...p.communityRules, bodyKo: e.target.value } }))} placeholder={lang === 'ru' ? 'Введите текст правил на корейском языке…' : '한국어 규칙 내용을 입력하세요…'} /></label>
+          </div>
+          <button type="button" className="btn" disabled={legalSaving} onClick={saveCommunityRules} style={{ marginTop: 16 }}>{legalSaving ? (lang === 'ru' ? 'Сохранение…' : '저장 중…') : (lang === 'ru' ? 'Сохранить правила сообщества и галереи' : '커뮤니티 및 갤러리 규칙 저장')}</button>
+        </section>
       </>}
       {activeSection === 'products' && <>
             <h2>{lang === 'ru' ? 'Управление товарами' : '상품 관리'}</h2>
@@ -2548,14 +2573,13 @@ const deleteArticle = async (article) => {
       </section>}
       {activeSection === 'legalPages' && <section style={{ maxWidth: 820 }}>
         <h2>{lang === 'ru' ? 'Редактирование юридических страниц' : '이용 안내 페이지 편집'}</h2>
-        <p className="muted">{lang === 'ru' ? 'Здесь можно менять заголовки и полный текст пяти страниц. Русский и корейский тексты редактируются отдельно. Переносы строк сохраняются.' : '5개 페이지의 제목과 전체 내용을 수정할 수 있습니다. 러시아어와 한국어 내용을 각각 편집하며 줄바꿈은 그대로 표시됩니다.'}</p>
+        <p className="muted">{lang === 'ru' ? 'Здесь можно менять заголовки и полный текст четырёх юридических страниц. Русский и корейский тексты редактируются отдельно. Переносы строк сохраняются.' : '4개 이용 안내 페이지의 제목과 전체 내용을 수정할 수 있습니다. 러시아어와 한국어 내용을 각각 편집하며 줄바꿈은 그대로 표시됩니다.'}</p>
         <div style={{ display: 'grid', gap: 24, marginTop: 18 }}>
           {[
             ['terms', 'Условия использования', '이용약관'],
             ['privacy', 'Политика конфиденциальности', '개인정보 처리방침'],
             ['shipping', 'Доставка и обмен', '배송·교환 안내'],
-            ['sellerTerms', 'Условия для мастеров-продавцов', '작가 입점 및 상품 등록 안내'],
-            ['communityRules', 'Правила пользования сообществом и галереей', '커뮤니티 및 갤러리 이용 규칙']
+            ['sellerTerms', 'Условия для мастеров-продавцов', '작가 입점 및 상품 등록 안내']
           ].map(([key, ruTitle, koTitle]) => <article key={key} style={{ border: '1px solid #E5DCD2', borderRadius: 12, padding: 16, background: '#fff' }}>
             <h3 style={{ marginTop: 0 }}>{lang === 'ru' ? ruTitle : koTitle}</h3>
             <label>{lang === 'ru' ? 'Заголовок на русском' : '러시아어 제목'}<input className="field" value={legalForm[key].titleRu} onChange={(e) => setLegalForm((p) => ({ ...p, [key]: { ...p[key], titleRu: e.target.value } }))} /></label>
