@@ -219,7 +219,6 @@ export function Artists() {
         <p className="muted" style={{ marginTop: 8, marginBottom: 6 }}>{ru ? 'Описание' : '설명'}</p>
         <p>{ru ? (work.descriptionRu || work.description) : (work.description || work.descriptionRu)}</p>
         <p className="muted">{ru ? 'Категория' : '카테고리'}: {categoryName(work.category)}</p>
-        <b>{Number(work.price || 0).toLocaleString('ko-KR')} ₩</b>
         <p className="muted">{work.artistName}</p>
         <p className="muted" style={{ marginTop: 8 }}>{ru ? 'Нажмите, чтобы рассмотреть подробнее' : '자세히 보려면 눌러 주세요'}</p>
       </article>)}</div> : <p className="muted">{ru ? 'Новые работы мастеров скоро появятся здесь.' : '새로운 작가 작품이 곧 이곳에 소개됩니다.'}</p>}
@@ -232,7 +231,6 @@ export function Artists() {
           <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>{ru ? (selectedWork.descriptionRu || selectedWork.description || 'Описание не добавлено') : (selectedWork.description || selectedWork.descriptionRu || '설명이 없습니다')}</p>
           <p className="muted" style={{ marginTop: 12 }}>{ru ? 'Категория' : '카테고리'}: {categoryName(selectedWork.category)}</p>
           {selectedWork.contact && <p style={{ marginTop: 12, whiteSpace: 'pre-wrap' }}><b>{ru ? 'Контакты для связи' : '연락처'}</b>: {selectedWork.contact}</p>}
-          <p style={{ fontSize: '1.25rem', fontWeight: 700, marginTop: 12 }}>{Number(selectedWork.price || 0).toLocaleString('ko-KR')} ₩</p>
           <div className="acts" style={{ justifyContent: 'flex-end', marginTop: 18 }}>
             <button className="btn ghost" onClick={() => setSelectedWork(null)}>{ru ? 'Закрыть' : '닫기'}</button>
           </div>
