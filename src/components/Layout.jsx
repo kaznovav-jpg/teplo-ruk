@@ -49,7 +49,7 @@ export default function Layout() {
   const [notice, setNotice] = useState(true), [open, setOpen] = useState(false), [search, setSearch] = useState(false)
   const [kw, setKw] = useState(''), [scrolled, setScrolled] = useState(false), [top, setTop] = useState(false)
   const [supportInfo, setSupportInfo] = useState({ phone: '010-5175-2515', email: 'vic-kaznova@narod.ru', hoursRu: 'будни 10:00–17:00', hoursKo: '평일 10:00~17:00', breakRu: 'Обед 12:30–13:30 · Выходные и праздники — выходные', breakKo: '점심 12:30~13:30 · 주말/공휴일 휴무' })
-  const [footerInfo, setFooterInfo] = useState({"descriptionRu":"Мы делимся теплом вещей ручной работы и знаниями, созданными с душой.","descriptionKo":"한 땀 한 땀 손으로 만든 따뜻한 물건과 배움을 전합니다.","instagram":"","blog":"","youtube":"","termsLabelRu":"Условия использования","termsLabelKo":"이용약관","privacyLabelRu":"Политика конфиденциальности","privacyLabelKo":"개인정보처리방침","shippingLabelRu":"Доставка и обмен","shippingLabelKo":"배송·교환 안내","termsUrl":"/info?t=이용약관","privacyUrl":"/info?t=개인정보처리방침","shippingUrl":"/info?t=배송·교환 안내","companyNameRu":"Тепло Рук","companyNameKo":"손길의 온기","representative":"홍길동","businessNumber":"000-00-00000","ecommerceNumber":"제0000-경기-0000호","addressRu":"Кёнгидо, г. Хвасон (пример адреса)","addressKo":"경기도 화성시 (샘플 주소)","copyrightRu":"© 2026 Handmade. Все права защищены.","copyrightKo":"© 2026 Handmade. All rights reserved."})
+  const [footerInfo, setFooterInfo] = useState({"descriptionRu":"Мы делимся теплом вещей ручной работы и знаниями, созданными с душой.","descriptionKo":"한 땀 한 땀 손으로 만든 따뜻한 물건과 배움을 전합니다.","instagram":"","blog":"","youtube":"","termsLabelRu":"Условия использования и правила сообщества","termsLabelKo":"이용약관 및 커뮤니티 운영정책","privacyLabelRu":"Политика конфиденциальности","privacyLabelKo":"개인정보처리방침","shippingLabelRu":"Доставка и обмен","shippingLabelKo":"배송·교환 안내","termsUrl":"/info?t=이용약관","privacyUrl":"/info?t=개인정보처리방침","shippingUrl":"/info?t=배송·교환 안내","companyNameRu":"Тепло Рук","companyNameKo":"손길의 온기","representative":"홍길동","businessNumber":"000-00-00000","ecommerceNumber":"제0000-경기-0000호","addressRu":"Кёнгидо, г. Хвасон (пример адреса)","addressKo":"경기도 화성시 (샘플 주소)","copyrightRu":"© 2026 Handmade. Все права защищены.","copyrightKo":"© 2026 Handmade. All rights reserved."})
   const originalTextRef = useRef(new WeakMap())
   const originalAttrRef = useRef(new WeakMap())
 
@@ -65,7 +65,7 @@ export default function Layout() {
   useEffect(() => {
     if (!F.isFirebase) return
     return F.onSnapshot(F.doc(F.db, 'siteSettings', 'footer'), (snap) => {
-      if (snap.exists()) setFooterInfo((prev) => ({ ...prev, ...snap.data() }))
+      if (snap.exists()) setFooterInfo((prev) => { const data = snap.data(); return { ...prev, ...data, termsLabelRu: data.termsLabelRu === 'Условия использования' ? 'Условия использования и правила сообщества' : (data.termsLabelRu || prev.termsLabelRu), termsLabelKo: data.termsLabelKo === '이용약관' ? '이용약관 및 커뮤니티 운영정책' : (data.termsLabelKo || prev.termsLabelKo) } })
     }, (error) => console.error('Footer info load error:', error))
   }, [])
 
