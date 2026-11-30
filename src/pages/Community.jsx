@@ -199,7 +199,12 @@ export function Community() {
   return (
     <div className="wrap">
       <Crumb items={['포토 포럼·커뮤니티']} />
-      <div className="ah" style={{ paddingTop: 0 }}><h1 style={{ fontSize: '1.8rem' }}>포토 포럼·커뮤니티</h1><button className="btn" onClick={write}>글쓰기</button></div>
+      <div className="ah" style={{ paddingTop: 0 }}><h1 style={{ fontSize: '1.8rem' }}>{lang === 'ru' ? 'Фотофорум и сообщество' : '포토 포럼·커뮤니티'}</h1><button className="btn" onClick={write}>{lang === 'ru' ? 'Написать' : '글쓰기'}</button></div>
+      <div style={{ margin: '4px 0 18px', padding: '14px 16px', border: '1px solid #B8593B', borderLeft: '4px solid #B8593B', borderRadius: 10, background: '#FAF7F2', color: '#2F2B28' }}>
+        <strong style={{ display: 'block', marginBottom: 5, color: '#B8593B' }}>{lang === 'ru' ? 'Обязательно к прочтению и ознакомлению!' : '필독 및 숙지 바랍니다!'}</strong>
+        <span>{lang === 'ru' ? 'Основные условия и правила при использовании данного раздела!' : '본 게시판 이용 시 기본 조건 및 규칙을 확인해 주세요!'}</span>
+        <div style={{ marginTop: 8 }}><Link to="/info?t=커뮤니티 및 갤러리 이용 규칙" style={{ color: '#B8593B', fontWeight: 700, textDecoration: 'underline' }}>{lang === 'ru' ? 'Прочитать правила сообщества и галереи' : '커뮤니티 및 갤러리 이용 규칙 읽기'}</Link></div>
+      </div>
       <div className="tabs" role="tablist" style={{ overflowX: 'auto' }}>{BOARDS.map((x) => <button key={x[0]} role="tab" aria-selected={x[0] === b} className={x[0] === b ? 'on' : ''} onClick={() => setB(x[0])}>{x[1]}</button>)}</div>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', margin: '14px 0' }}>
         <input
