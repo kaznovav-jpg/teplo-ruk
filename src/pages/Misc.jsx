@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CATS, BOARDS } from '../lib/util.js'
 import { useApp } from '../lib/store.jsx'
@@ -24,14 +25,26 @@ export function Info() {
   const [sp] = useSearchParams(), t = sp.get('t') || '안내', { toast, user } = useApp()
   const { lang } = useLanguage()
   const ru = lang === 'ru'
+  const [legalPages, setLegalPages] = useState({})
+  useEffect(() => {
+    if (!F.isFirebase) return
+    let active = true
+    F.getDoc(F.doc(F.db, 'siteSettings', 'legalPages')).then((snap) => {
+      if (active && snap.exists()) setLegalPages(snap.data().pages || {})
+    }).catch((error) => console.error('Legal pages load error:', error))
+    return () => { active = false }
+  }, [])
   const customTitle = ru ? 'Индивидуальный заказ' : '주문제작 문의'
   const isTerms = t === '이용약관'
   const isPrivacy = t === '개인정보처리방침'
-  const title = isTerms
+  const isShipping = t === '배송·교환 안내'
+  const pageKey = isTerms ? 'terms' : isPrivacy ? 'privacy' : isShipping ? 'shipping' : null
+  const pageData = pageKey ? legalPages[pageKey] : null
+  const title = pageData ? (ru ? (pageData.titleRu || pageData.titleKo) : (pageData.titleKo || pageData.titleRu)) : isTerms
     ? (ru ? 'Условия использования' : '이용약관')
     : isPrivacy
       ? (ru ? 'Политика конфиденциальности' : '개인정보 처리방침')
-      : t
+      : isShipping ? (ru ? 'Доставка и обмен' : '배송·교환 안내') : t
   useTitle(t === '주문제작 문의' && ru ? customTitle : title)
 
   if (t === '주문제작 문의') {
@@ -70,6 +83,14 @@ export function Info() {
         </form>
       </div>
     )
+  }
+
+  const pageBody = pageData && (ru ? (pageData.bodyRu || pageData.bodyKo) : (pageData.bodyKo || pageData.bodyRu))
+  if (pageKey && pageBody) {
+    return <div className="wrap sec" style={{ maxWidth: 820, lineHeight: 1.8 }}>
+      <h1 style={{ fontSize: '1.7rem', marginBottom: 18 }}>{title}</h1>
+      <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{pageBody}</div>
+    </div>
   }
 
   const terms = [
