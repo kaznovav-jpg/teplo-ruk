@@ -91,7 +91,7 @@ export default function Admin() {
   useEffect(() => {
     if (!isFirebase) return
     F.getDoc(F.doc(F.db, 'siteSettings', 'footer')).then((snap) => {
-      if (snap.exists()) setFooterForm((prev) => ({ ...prev, ...snap.data() }))
+      if (snap.exists()) setFooterForm((prev) => { const data = snap.data(); return { ...prev, ...data, termsLabelRu: data.termsLabelRu === 'Условия использования' ? 'Условия использования и правила сообщества' : (data.termsLabelRu || prev.termsLabelRu), termsLabelKo: data.termsLabelKo === '이용약관' ? '이용약관 및 커뮤니티 운영정책' : (data.termsLabelKo || prev.termsLabelKo) } })
     }).catch((error) => console.error('Footer settings load error:', error))
   }, [isFirebase])
   useEffect(() => {
