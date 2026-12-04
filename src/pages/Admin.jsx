@@ -23,6 +23,17 @@ export default function Admin() {
   const [ordersSearch, setOrdersSearch] = useState('')
   const [communitySearch, setCommunitySearch] = useState('')
   const [selectedCommunityAuthor, setSelectedCommunityAuthor] = useState(null)
+  const [communityPageForm, setCommunityPageForm] = useState({
+    titleRu: 'Фотофорум и сообщество', titleKo: '포토 포럼·커뮤니티',
+    noticeTitleRu: 'Обязательно к прочтению и ознакомлению!',
+    noticeTitleKo: '필독 및 숙지 바랍니다!',
+    noticeTextRu: 'Основные условия и правила при использовании данного раздела!',
+    noticeTextKo: '본 게시판 이용 시 기본 조건 및 규칙을 확인해 주세요!',
+    rulesLinkRu: 'Прочитать правила сообщества и галереи',
+    rulesLinkKo: '커뮤니티 및 갤러리 이용 규칙 읽기',
+    rulesUrl: '/info?t=커뮤니티 및 갤러리 이용 규칙'
+  })
+  const [communityPageSaving, setCommunityPageSaving] = useState(false)
   const [bankForm, setBankForm] = useState({ bank: '신한은행 / Shinhan Bank', account: '110 318 981600', holder: '가즈노바빅토리아' })
   const [bankSaving, setBankSaving] = useState(false)
   const [supportForm, setSupportForm] = useState({ phone: '010-5175-2515', email: 'vic-kaznova@narod.ru', hoursRu: 'будни 10:00–17:00', hoursKo: '평일 10:00~17:00', breakRu: 'Обед 12:30–13:30 · Выходные и праздники — выходные', breakKo: '점심 12:30~13:30 · 주말/공휴일 휴무' })
@@ -96,6 +107,12 @@ export default function Admin() {
   }, [isFirebase])
   useEffect(() => {
     if (!isFirebase) return
+    F.getDoc(F.doc(F.db, 'siteSettings', 'communityPage')).then((snap) => {
+      if (snap.exists()) setCommunityPageForm((prev) => ({ ...prev, ...snap.data() }))
+    }).catch((error) => console.error('Community page settings load error:', error))
+  }, [isFirebase])
+  useEffect(() => {
+    if (!isFirebase) return
     F.getDoc(F.doc(F.db, 'siteSettings', 'legalPages')).then((snap) => {
       if (snap.exists()) {
         const saved = snap.data().pages || {}
@@ -143,6 +160,18 @@ export default function Admin() {
       console.error('Legal pages save error:', error)
       alert(lang === 'ru' ? 'Не удалось сохранить тексты страниц.' : '페이지 내용을 저장하지 못했습니다.')
     } finally { setLegalSaving(false) }
+  }
+
+  const saveCommunityPage = async () => {
+    if (!isFirebase) { alert('Firebase 연결이 필요합니다.'); return }
+    setCommunityPageSaving(true)
+    try {
+      await F.setDoc(F.doc(F.db, 'siteSettings', 'communityPage'), { ...communityPageForm, updatedAt: new Date().toISOString() }, { merge: true })
+      alert(lang === 'ru' ? 'Настройки страницы сообщества сохранены.' : '커뮤니티 페이지 설정이 저장되었습니다.')
+    } catch (error) {
+      console.error('Community page settings save error:', error)
+      alert(lang === 'ru' ? 'Не удалось сохранить настройки страницы.' : '페이지 설정을 저장하지 못했습니다.')
+    } finally { setCommunityPageSaving(false) }
   }
 
   const saveCommunityRules = async () => {
@@ -1484,6 +1513,21 @@ const deleteArticle = async (article) => {
       )}
       </>}
       {activeSection === 'community' && <>
+        <h2>{lang === 'ru' ? 'Настройки страницы «Фотофорум и сообщество»' : '포토 포럼·커뮤니티 페이지 설정'}</h2>
+        <section style={{ maxWidth: 820, margin: '14px 0 28px', padding: 18, border: '1px solid #E5DCD2', borderRadius: 12 }}>
+          <div style={{ display: 'grid', gap: 12 }}>
+            <label>{lang === 'ru' ? 'Заголовок страницы на русском' : '러시아어 페이지 제목'}<input className="field" value={communityPageForm.titleRu} onChange={(e) => setCommunityPageForm((p) => ({ ...p, titleRu: e.target.value }))} /></label>
+            <label>{lang === 'ru' ? 'Заголовок страницы на корейском' : '한국어 페이지 제목'}<input className="field" value={communityPageForm.titleKo} onChange={(e) => setCommunityPageForm((p) => ({ ...p, titleKo: e.target.value }))} /></label>
+            <label>{lang === 'ru' ? 'Заголовок уведомления на русском' : '러시아어 안내 제목'}<input className="field" value={communityPageForm.noticeTitleRu} onChange={(e) => setCommunityPageForm((p) => ({ ...p, noticeTitleRu: e.target.value }))} /></label>
+            <label>{lang === 'ru' ? 'Заголовок уведомления на корейском' : '한국어 안내 제목'}<input className="field" value={communityPageForm.noticeTitleKo} onChange={(e) => setCommunityPageForm((p) => ({ ...p, noticeTitleKo: e.target.value }))} /></label>
+            <label>{lang === 'ru' ? 'Текст уведомления на русском' : '러시아어 안내 내용'}<textarea className="field" rows={3} value={communityPageForm.noticeTextRu} onChange={(e) => setCommunityPageForm((p) => ({ ...p, noticeTextRu: e.target.value }))} /></label>
+            <label>{lang === 'ru' ? 'Текст уведомления на корейском' : '한국어 안내 내용'}<textarea className="field" rows={3} value={communityPageForm.noticeTextKo} onChange={(e) => setCommunityPageForm((p) => ({ ...p, noticeTextKo: e.target.value }))} /></label>
+            <label>{lang === 'ru' ? 'Текст ссылки на русском' : '러시아어 링크 문구'}<input className="field" value={communityPageForm.rulesLinkRu} onChange={(e) => setCommunityPageForm((p) => ({ ...p, rulesLinkRu: e.target.value }))} /></label>
+            <label>{lang === 'ru' ? 'Текст ссылки на корейском' : '한국어 링크 문구'}<input className="field" value={communityPageForm.rulesLinkKo} onChange={(e) => setCommunityPageForm((p) => ({ ...p, rulesLinkKo: e.target.value }))} /></label>
+            <label>{lang === 'ru' ? 'Адрес страницы правил (URL)' : '규칙 페이지 주소 (URL)'}<input className="field" value={communityPageForm.rulesUrl} onChange={(e) => setCommunityPageForm((p) => ({ ...p, rulesUrl: e.target.value }))} /></label>
+          </div>
+          <button type="button" className="btn" disabled={communityPageSaving} onClick={saveCommunityPage} style={{ marginTop: 16 }}>{communityPageSaving ? (lang === 'ru' ? 'Сохранение…' : '저장 중…') : (lang === 'ru' ? 'Сохранить настройки страницы сообщества' : '커뮤니티 페이지 설정 저장')}</button>
+        </section>
         <h2>{lang === 'ru' ? 'Публикации сообщества' : '커뮤니티 게시글 관리'}</h2>
         <div style={{ margin: '14px 0' }}>
           <input
