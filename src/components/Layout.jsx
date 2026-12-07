@@ -248,7 +248,7 @@ export default function Layout() {
               <br />
               <Link to={footerInfo.shippingUrl || '/info?t=배송·교환 안내'}>{lang === 'ru' ? footerInfo.shippingLabelRu : footerInfo.shippingLabelKo}</Link>
               <br />
-              <Link to="/maker-terms">{lang === 'ru' ? 'Условия для мастеров-продавцов' : '입점 및 상품 등록 안내'}</Link>
+              <Link to="/maker-terms">{lang === 'ru' ? 'Правила для мастеров галереи' : '갤러리 작가 이용 규칙'}</Link>
             </p></div>
           </div>
           <div className="biz">
