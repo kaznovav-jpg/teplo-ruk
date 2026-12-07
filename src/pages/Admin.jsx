@@ -45,7 +45,7 @@ export default function Admin() {
     terms: { titleRu: 'Условия использования', titleKo: '이용약관', bodyRu: '', bodyKo: '' },
     privacy: { titleRu: 'Политика конфиденциальности', titleKo: '개인정보 처리방침', bodyRu: '', bodyKo: '' },
     shipping: { titleRu: 'Доставка и обмен', titleKo: '배송·교환 안내', bodyRu: '', bodyKo: '' },
-    sellerTerms: { titleRu: 'Условия для мастеров-продавцов', titleKo: '작가 입점 및 상품 등록 안내', bodyRu: '', bodyKo: '' },
+    sellerTerms: { titleRu: 'Правила для мастеров галереи', titleKo: '갤러리 작가 이용 규칙', bodyRu: '', bodyKo: '' },
     communityRules: { titleRu: 'Правила пользования сообществом и галереей', titleKo: '커뮤니티 및 갤러리 이용 규칙', bodyRu: '', bodyKo: '' }
   })
   const [designSaving, setDesignSaving] = useState(false)
@@ -2623,7 +2623,7 @@ const deleteArticle = async (article) => {
             ['terms', 'Условия использования', '이용약관'],
             ['privacy', 'Политика конфиденциальности', '개인정보 처리방침'],
             ['shipping', 'Доставка и обмен', '배송·교환 안내'],
-            ['sellerTerms', 'Условия для мастеров-продавцов', '작가 입점 및 상품 등록 안내']
+            ['sellerTerms', 'Правила для мастеров галереи', '갤러리 작가 이용 규칙']
           ].map(([key, ruTitle, koTitle]) => <article key={key} style={{ border: '1px solid #E5DCD2', borderRadius: 12, padding: 16, background: '#fff' }}>
             <h3 style={{ marginTop: 0 }}>{lang === 'ru' ? ruTitle : koTitle}</h3>
             <label>{lang === 'ru' ? 'Заголовок на русском' : '러시아어 제목'}<input className="field" value={legalForm[key].titleRu} onChange={(e) => setLegalForm((p) => ({ ...p, [key]: { ...p[key], titleRu: e.target.value } }))} /></label>
