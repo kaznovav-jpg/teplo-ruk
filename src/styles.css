@@ -312,3 +312,57 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     padding: 14px;
   }
 }
+
+
+/* Responsive navigation: wrap long labels instead of letting the menu overflow */
+@media (min-width: 1024px) {
+  .hdr .wrap {
+    height: auto;
+    min-height: var(--hh);
+    flex-wrap: wrap;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .nav {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0;
+    gap: 0 2px;
+  }
+  .nav > li {
+    flex: 0 1 112px;
+    min-width: 0;
+    max-width: 112px;
+  }
+  .nav a {
+    min-height: 42px;
+    height: 100%;
+    padding: 5px 4px;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    font-size: .8rem;
+  }
+  .tools {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+}
+
+/* At medium desktop widths, give the menu its own full-width row */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .nav {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+  }
+  .hdr .wrap {
+    row-gap: 2px;
+  }
+}
