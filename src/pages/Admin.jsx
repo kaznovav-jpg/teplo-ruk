@@ -383,7 +383,8 @@ export default function Admin() {
   colors: [''],
   sizes: [''],
   published: true,
-  artist: 'a1'
+  artist: 'a1',
+  artistName: ''
 })
 
 const [classForm, setClassForm] = useState({ title:'', titleRu:'', intro:'', introRu:'', videoLabel:'', materialsIntroRu:'', materialsIntro:'', authorTextRu:'', authorText:'', artist:'a2', price:'0', field:'뜨개질', fieldRu:'Вязание', level:'초급', levelRu:'Начальный', minutes:'60', type:'무료', typeRu:'Бесплатно', thumb:'', kind:'동영상', kindRu:'Видео', cat:'knit', kit:false, materialsText:'', lessonsText:'' })
@@ -476,6 +477,7 @@ const [previewArticle, setPreviewArticle] = useState(false)
     colors: productForm.colors.filter(Boolean),
     sizes: productForm.sizes.filter(Boolean),
         artist: productForm.artist || 'a1',
+    artistName: String(productForm.artistName || '').trim(),
     badges: [],
     soldOut: Number(productForm.stock || 0) <= 0,
     published: productForm.published !== false
@@ -507,7 +509,8 @@ const [previewArticle, setPreviewArticle] = useState(false)
       colors: [''],
       sizes: [''],
       published: true,
-      artist: 'a1'
+      artist: 'a1',
+      artistName: ''
     })
     setEditingProductId(null)
   } catch (error) {
@@ -730,7 +733,8 @@ const data = {
     colors: product.colors?.length ? product.colors : [''],
     sizes: product.sizes?.length ? product.sizes : [''],
     published: product.published !== false,
-    artist: product.artist || 'a1'
+    artist: product.artist || 'a1',
+    artistName: product.artistName || ''
   })
 
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -1679,6 +1683,11 @@ const deleteArticle = async (article) => {
 </label>
 
 <label>
+  {lang === 'ru' ? 'Имя мастера для отображения на странице товара' : '상품 페이지에 표시할 작가 이름'}
+  <input className="field" value={productForm.artistName || ''} onChange={(e) => updateProductField('artistName', e.target.value)} placeholder={lang === 'ru' ? 'Например: Виктория' : '예: 빅토리아'} />
+</label>
+
+<label>
   {lang === 'ru' ? 'Цена (₩)' : '가격 (₩)'}
   <input
     type="number"
@@ -1918,7 +1927,7 @@ const deleteArticle = async (article) => {
                     <div>
                       <p className="muted">{lang === 'ru' ? 'Категория' : '카테고리'}: {{ bag: lang === 'ru' ? 'Сумки и шитьё' : '가방·바느질', knit: lang === 'ru' ? 'Вязание' : '뜨개질', felt: lang === 'ru' ? 'Фетр и валяние' : '펠트·양모펠트', clothes: lang === 'ru' ? 'Одежда' : '수제 옷', deco: lang === 'ru' ? 'Декор' : '데코', home: lang === 'ru' ? 'Для дома' : '홈', accessory: lang === 'ru' ? 'Аксессуары' : '액세서리' }[productForm.cat] || productForm.cat || '—'}</p>
                       <h2>{lang === 'ru' ? (productForm.nameRu || productForm.name || 'Название товара') : (productForm.name || productForm.nameRu || '상품명')}</h2>
-                      <p className="muted">{lang === 'ru' ? 'Мастер' : '작가'}: {(artists?.find((x) => x.id === productForm.artist)?.name) || '—'}</p>
+                      <p className="muted">{lang === 'ru' ? 'Мастер' : '작가'}: {productForm.artistName || (artists?.find((x) => x.id === productForm.artist)?.name) || '—'}</p>
                       <b style={{ fontSize: 22 }}>{productForm.price ? Number(productForm.price).toLocaleString('ko-KR') : '—'} ₩</b>
                       {productForm.stock && <p>{lang === 'ru' ? 'В наличии' : '재고'}: {productForm.stock}</p>}
                       {(productForm.leadRu || productForm.lead) && <p className="muted" style={{ whiteSpace: 'pre-wrap' }}>{lang === 'ru' ? (productForm.leadRu || productForm.lead) : (productForm.lead || productForm.leadRu)}</p>}
