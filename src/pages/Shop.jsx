@@ -191,6 +191,10 @@ const p = {
         <h2 style={{ fontSize: '1.35rem', margin: '0 0 16px' }}>{ru ? 'Описание товара' : '상품 설명'}</h2>
         <div style={{ lineHeight: 1.85, whiteSpace: 'pre-line', maxWidth: 1100 }}>{productDesc}</div>
       </section>}
+      {(p.careRu || p.care) && <section className="product-care" style={{ marginTop: 32, padding: '24px 0', borderBottom: '1px solid var(--line)' }}>
+        <h2 style={{ fontSize: '1.25rem', margin: '0 0 12px' }}>{ru ? 'Уход за изделием' : '제품 관리 방법'}</h2>
+        <div style={{ lineHeight: 1.85, whiteSpace: 'pre-line', maxWidth: 1100 }}>{careText}</div>
+      </section>}
       <div style={{ marginTop: 48 }}>
         <div className="tabs" role="tablist">{(ru ? [['i', 'Материал · размеры'], ['r', 'Отзывы с фото'], ['q', 'Вопросы и ответы'], ['d', 'Доставка и возврат']] : [['i', '소재·사이즈'], ['r', '사진후기'], ['q', 'Q&A'], ['d', '배송·교환']]).map(([k, l]) => <button key={k} role="tab" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
         <div className="tp">{T[tab]}</div>
