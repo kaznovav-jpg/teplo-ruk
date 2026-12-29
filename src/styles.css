@@ -355,14 +355,36 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 }
 
-/* At medium desktop widths, give the menu its own full-width row */
-@media (min-width: 1024px) and (max-width: 1399px) {
-  .nav {
-    order: 3;
-    flex: 1 0 100%;
-    width: 100%;
-  }
+/* Keep the complete desktop menu on one horizontal row; wrap text only inside each item */
+@media (min-width: 1024px) {
   .hdr .wrap {
-    row-gap: 2px;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .logo {
+    flex: 0 0 auto;
+  }
+  .nav {
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    min-width: 0;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .nav > li {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+  .nav a {
+    padding: 4px 2px;
+    font-size: .72rem;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: keep-all;
+  }
+  .tools {
+    flex: 0 0 auto;
   }
 }
