@@ -167,7 +167,6 @@ const p = {
           <h1 style={{ fontSize: '1.7rem', margin: '4px 0' }}>{productName}</h1>
           <p>{p.badges.map((b) => <span key={b} className="badge">{badgeLabel(b)}</span>)}</p>
           <p className="pr serif" style={{ fontSize: '1.5rem', margin: '10px 0' }}>{won(p.price)}</p>
-          <p>{productDesc}</p>
           <div className="opt"><b>{ru ? 'Цвет' : '색상'}: {colorLabel(color)}</b>
             <div className="sw">{p.colors.map((c) => <button key={c} className={c === color ? 'on' : ''} style={{ background: COLORS[c] }} aria-label={c} onClick={() => setColor(c)} />)}</div></div>
           <div className="opt"><b>{ru ? 'Размер' : '사이즈'}</b><select className="field" aria-label={ru ? 'Размер' : '사이즈'} value={size} onChange={(e) => setSize(e.target.value)}>{p.sizes.map((s) => <option key={s} value={s}>{sizeLabel(s)}</option>)}</select></div>
@@ -180,6 +179,10 @@ const p = {
           <div className="acts" style={{ marginTop: 10 }}><Heart id={p.id} text label={productName} /><Link className="btn ghost" to="/info?t=주문제작 문의">{ru ? 'Индивидуальный заказ' : '주문제작 문의'}</Link></div>
         </div>
       </div>
+      {productDesc && <section className="product-description" style={{ marginTop: 42, padding: '26px 0', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
+        <h2 style={{ fontSize: '1.35rem', margin: '0 0 16px' }}>{ru ? 'Описание товара' : '상품 설명'}</h2>
+        <div style={{ lineHeight: 1.85, whiteSpace: 'pre-line', maxWidth: 900 }}>{productDesc}</div>
+      </section>}
       <div style={{ marginTop: 48 }}>
         <div className="tabs" role="tablist">{(ru ? [['i', 'Материал · уход · размеры'], ['r', 'Отзывы с фото'], ['q', 'Вопросы и ответы'], ['d', 'Доставка и возврат']] : [['i', '소재·세탁·사이즈'], ['r', '사진후기'], ['q', 'Q&A'], ['d', '배송·교환']]).map(([k, l]) => <button key={k} role="tab" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
         <div className="tp">{T[tab]}</div>
