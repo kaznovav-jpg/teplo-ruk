@@ -191,13 +191,6 @@ const p = {
         <h2 style={{ fontSize: '1.35rem', margin: '0 0 16px' }}>{ru ? 'Описание товара' : '상품 설명'}</h2>
         <div style={{ lineHeight: 1.85, whiteSpace: 'pre-line', maxWidth: 1100 }}>{productDesc}</div>
       </section>}
-      {(careText || p.material || p.sizeTable.length > 0) && <section className="product-care" style={{ marginTop: 30, padding: '24px 0', borderBottom: '1px solid var(--line)' }}>
-        <h2 style={{ fontSize: '1.3rem', margin: '0 0 14px' }}>{ru ? 'Материал и уход за изделием' : '소재 및 제품 관리 방법'}</h2>
-        {p.material && <p><b>{ru ? 'Материал:' : '소재:'}</b> {ru ? (materialNamesRu[p.material] || p.material) : p.material}</p>}
-        <h3 style={{ margin: '16px 0 8px' }}>{ru ? 'Уход за изделием' : '제품 관리 방법'}</h3>
-        <div style={{ lineHeight: 1.85, whiteSpace: 'pre-line' }}>{careText}</div>
-        {p.sizeTable.length > 0 && <div style={{ marginTop: 20 }}><h3>{ru ? 'Таблица размеров' : '사이즈표'}</h3><table><tbody>{p.sizeTable.map((r, i) => <tr key={i}>{r.map((c, k) => (i ? <td key={k}>{sizeCell(c)}</td> : <th key={k}>{sizeCell(c)}</th>))}</tr>)}</tbody></table></div>}
-      </section>}
       <div style={{ marginTop: 48 }}>
         <div className="tabs" role="tablist">{(ru ? [['i', 'Материал · размеры'], ['r', 'Отзывы с фото'], ['q', 'Вопросы и ответы'], ['d', 'Доставка и возврат']] : [['i', '소재·사이즈'], ['r', '사진후기'], ['q', 'Q&A'], ['d', '배송·교환']]).map(([k, l]) => <button key={k} role="tab" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
         <div className="tp">{T[tab]}</div>
