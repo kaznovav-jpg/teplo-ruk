@@ -375,6 +375,10 @@ export default function Admin() {
   images: [''],
   desc: '',
   descRu: '',
+  lead: '',
+  leadRu: '',
+  care: '',
+  careRu: '',
   material: '',
   colors: [''],
   sizes: [''],
@@ -495,6 +499,10 @@ const [previewArticle, setPreviewArticle] = useState(false)
       images: [''],
       desc: '',
       descRu: '',
+      lead: '',
+      leadRu: '',
+      care: '',
+      careRu: '',
       material: '',
       colors: [''],
       sizes: [''],
@@ -714,6 +722,10 @@ const data = {
     images: product.images?.length ? product.images : [''],
     desc: product.desc || '',
     descRu: product.descRu || '',
+    lead: product.lead || '',
+    leadRu: product.leadRu || '',
+    care: product.care || '',
+    careRu: product.careRu || '',
     material: product.material || '',
     colors: product.colors?.length ? product.colors : [''],
     sizes: product.sizes?.length ? product.sizes : [''],
@@ -1640,7 +1652,7 @@ const deleteArticle = async (article) => {
         ))}
       </div>
       {selectedProductCategory === 'add' ? (
-<div style={{ display: 'grid', gap: 10, maxWidth: 500, marginBottom: 30 }}>
+<div style={{ display: 'grid', gap: 10, maxWidth: 760, marginBottom: 30 }}>
 <label>
   {lang === 'ru' ? 'Название товара (한국어)' : '상품명 (한국어)'}
   <input
@@ -1800,6 +1812,26 @@ const deleteArticle = async (article) => {
 </label>
 
 <label>
+  {lang === 'ru' ? 'Краткое описание (한국어)' : '짧은 설명 (한국어)'}
+  <textarea value={productForm.lead} onChange={(e) => updateProductField('lead', e.target.value)} placeholder="상품의 핵심 특징을 간단히 입력하세요" />
+</label>
+
+<label>
+  {lang === 'ru' ? 'Краткое описание (русский)' : '짧은 설명 (러시아어)'}
+  <textarea value={productForm.leadRu} onChange={(e) => updateProductField('leadRu', e.target.value)} placeholder="Кратко опишите главные особенности товара" />
+</label>
+
+<label>
+  {lang === 'ru' ? 'Уход за изделием (한국어)' : '제품 관리 방법 (한국어)'}
+  <textarea value={productForm.care} onChange={(e) => updateProductField('care', e.target.value)} placeholder="세탁, 건조, 다림질 등 관리 방법을 입력하세요" />
+</label>
+
+<label>
+  {lang === 'ru' ? 'Уход за изделием (русский)' : '제품 관리 방법 (러시아어)'}
+  <textarea value={productForm.careRu} onChange={(e) => updateProductField('careRu', e.target.value)} placeholder="Укажите рекомендации по стирке, сушке и глажке" />
+</label>
+
+<label>
   {lang === 'ru' ? 'Материал' : '소재'}
   <input
     value={productForm.material}
@@ -1857,6 +1889,10 @@ const deleteArticle = async (article) => {
                 images: [''],
                 desc: '',
                 descRu: '',
+                lead: '',
+                leadRu: '',
+                care: '',
+                careRu: '',
                 material: '',
                 colors: [''],
                 sizes: [''],
