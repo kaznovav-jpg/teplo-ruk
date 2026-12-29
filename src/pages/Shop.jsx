@@ -171,7 +171,7 @@ const p = {
           <div className="ths">{p.images.map((s, i) => <button key={i} className={i === img ? 'on' : ''} aria-label={ru ? `Показать изображение ${i + 1}` : `이미지 ${i + 1} 보기`} onClick={() => setImg(i)}><Img src={s} alt="" seed={p.id + i} /></button>)}</div>
         </div>
         <div>
-          <Link className="muted" to={`/artists/${p.artist}`}>{ru ? artistName(D, p.artist, 'ru') : artistName(D, p.artist, lang) + ' 작가'}</Link>
+          {p.artistName ? <p className="muted" style={{ margin: 0 }}>{p.artistName}</p> : <Link className="muted" to={`/artists/${p.artist}`}>{ru ? artistName(D, p.artist, 'ru') : artistName(D, p.artist, lang) + ' 작가'}</Link>}
           <h1 style={{ fontSize: '1.7rem', margin: '4px 0' }}>{productName}</h1>
           <p>{p.badges.map((b) => <span key={b} className="badge">{badgeLabel(b)}</span>)}</p>
           <p className="pr serif" style={{ fontSize: '1.5rem', margin: '10px 0' }}>{won(p.price)}</p>
