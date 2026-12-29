@@ -127,6 +127,7 @@ const p = {
   const badgeLabel = (value) => ru ? ({ 주문제작: 'На заказ', 품절: 'Нет в наличии', NEW: 'Новинка', BEST: 'Хит продаж' }[value] || value) : value
   const sizeLabel = (value) => ru ? ({ sml: 'S / M / L', 'sml': 'S / M / L' }[value] || value) : value
   const careText = ru ? (p.careRu || ({ '손세탁 권장, 그늘에서 건조해 주세요.': 'Рекомендуется ручная стирка. Сушить в тени.' }[p.care] || p.care || 'Уход уточняйте у мастера.')) : p.care
+  const shortDescription = ru ? (p.leadRu || '') : (p.lead || '')
   const sizeCell = (value) => ru ? ({ 사이즈: 'Размер', 가로: 'Ширина', 세로: 'Высота', 길이: 'Длина' }[value] || value) : value
   useTitle(productName)
   const [img, setImg] = useState(0), [color, setColor] = useState(p.colors[0] || ''), [size, setSize] = useState(p.sizes[0] || ''), [qty, setQty] = useState(1), [zoom, setZoom] = useState(false), [tab, setTab] = useState('i')
@@ -146,7 +147,7 @@ const p = {
   }
   const related = productsList.filter((x) => x.id !== p.id && (x.cat === p.cat || x.artist === p.artist)).slice(0, 4)
   const T = {
-    i: <><table><tbody><tr><th>{ru ? 'Материал' : '소재'}</th><td>{ru ? (materialNamesRu[p.material] || p.material) : p.material}</td></tr><tr><th>{ru ? 'Уход' : '세탁법'}</th><td>{careText}</td></tr></tbody></table>
+    i: <><table><tbody><tr><th>{ru ? 'Материал' : '소재'}</th><td>{ru ? (materialNamesRu[p.material] || p.material) : p.material}</td></tr></tbody></table>
       <h3 style={{ margin: '20px 0 8px' }}>{ru ? 'Таблица размеров' : '사이즈표'}</h3>
       <table><tbody>{p.sizeTable.map((r, i) => <tr key={i}>{r.map((c, k) => (i ? <td key={k}>{sizeCell(c)}</td> : <th key={k}>{sizeCell(c)}</th>))}</tr>)}</tbody></table></>,
     r: <>{ru ? <p className="muted">Отзывы с фотографиями появятся после первых покупок.</p> : <ul className="rvs">{D.extras.reviews.map((r) => <li key={r.name}>★★★★★ <b>{r.name}</b><p>{r.text}</p></li>)}</ul>}</>,
@@ -178,7 +179,7 @@ const p = {
             <div className="sw">{p.colors.map((c) => <button key={c} className={c === color ? 'on' : ''} style={{ background: COLORS[c] }} aria-label={c} onClick={() => setColor(c)} />)}</div></div>
           <div className="opt"><b>{ru ? 'Размер' : '사이즈'}</b><select className="field" aria-label={ru ? 'Размер' : '사이즈'} value={size} onChange={(e) => setSize(e.target.value)}>{p.sizes.map((s) => <option key={s} value={s}>{sizeLabel(s)}</option>)}</select></div>
           <div className="opt"><b>{ru ? 'Количество' : '수량'}</b><div className="qty"><button aria-label={ru ? 'Уменьшить количество' : '수량 감소'} onClick={() => setQty(Math.max(1, qty - 1))}>−</button><span>{qty}</span><button aria-label={ru ? 'Увеличить количество' : '수량 증가'} disabled={soldOut || qty >= availableStock} onClick={() => setQty(Math.min(availableStock, qty + 1))}>+</button></div><small className="muted">{ru ? `В наличии: ${availableStock} шт.` : `재고: ${availableStock}개`}</small></div>
-          <div className="lead"><b>{lang === 'ru' ? 'Сроки изготовления и отправки' : '핸드메이드 상품 발송 안내'}</b><br />{lang === 'ru' ? 'Товары в наличии отправляются через 2–3 дня, изделия на заказ — через 7–30 дней.' : '핸드메이드 상품은 제작 기간(재고 2~3일, 주문제작 7~30일)이 지난 뒤 발송돼요.'}<br />{ru ? (p.leadRu || 'Срок зависит от наличия и сложности изделия.') : (p.lead || '')} {ru ? 'Каждое изделие создаётся вручную, поэтому возможна разница в цвете и размере около 1–2 см.' : '하나하나 손으로 만들어 색감·크기에 1~2cm 정도 차이가 있을 수 있어요.'}</div>
+          {shortDescription && <div className="lead" style={{ whiteSpace: 'pre-line' }}>{shortDescription}</div>}
           <div className="acts">
             <button className="btn ghost" disabled={soldOut} onClick={() => { add(); if (!soldOut) toast(ru ? 'Товар добавлен в корзину.' : '장바구니에 담았어요') }}>{soldOut ? (ru ? 'Нет в наличии' : '품절') : (ru ? 'В корзину' : '장바구니')}</button>
             <button className="btn" disabled={soldOut} onClick={() => { add(); if (!soldOut) nav('/checkout') }}>{soldOut ? (ru ? 'Нет в наличии' : '품절') : (ru ? 'Купить сейчас' : '바로구매')}</button>
@@ -188,10 +189,17 @@ const p = {
       </div>
       {productDesc && <section className="product-description" style={{ marginTop: 42, padding: '26px 0', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
         <h2 style={{ fontSize: '1.35rem', margin: '0 0 16px' }}>{ru ? 'Описание товара' : '상품 설명'}</h2>
-        <div style={{ lineHeight: 1.85, whiteSpace: 'pre-line', maxWidth: 900 }}>{productDesc}</div>
+        <div style={{ lineHeight: 1.85, whiteSpace: 'pre-line', maxWidth: 1100 }}>{productDesc}</div>
+      </section>}
+      {(careText || p.material || p.sizeTable.length > 0) && <section className="product-care" style={{ marginTop: 30, padding: '24px 0', borderBottom: '1px solid var(--line)' }}>
+        <h2 style={{ fontSize: '1.3rem', margin: '0 0 14px' }}>{ru ? 'Материал и уход за изделием' : '소재 및 제품 관리 방법'}</h2>
+        {p.material && <p><b>{ru ? 'Материал:' : '소재:'}</b> {ru ? (materialNamesRu[p.material] || p.material) : p.material}</p>}
+        <h3 style={{ margin: '16px 0 8px' }}>{ru ? 'Уход за изделием' : '제품 관리 방법'}</h3>
+        <div style={{ lineHeight: 1.85, whiteSpace: 'pre-line' }}>{careText}</div>
+        {p.sizeTable.length > 0 && <div style={{ marginTop: 20 }}><h3>{ru ? 'Таблица размеров' : '사이즈표'}</h3><table><tbody>{p.sizeTable.map((r, i) => <tr key={i}>{r.map((c, k) => (i ? <td key={k}>{sizeCell(c)}</td> : <th key={k}>{sizeCell(c)}</th>))}</tr>)}</tbody></table></div>}
       </section>}
       <div style={{ marginTop: 48 }}>
-        <div className="tabs" role="tablist">{(ru ? [['i', 'Материал · уход · размеры'], ['r', 'Отзывы с фото'], ['q', 'Вопросы и ответы'], ['d', 'Доставка и возврат']] : [['i', '소재·세탁·사이즈'], ['r', '사진후기'], ['q', 'Q&A'], ['d', '배송·교환']]).map(([k, l]) => <button key={k} role="tab" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+        <div className="tabs" role="tablist">{(ru ? [['i', 'Материал · размеры'], ['r', 'Отзывы с фото'], ['q', 'Вопросы и ответы'], ['d', 'Доставка и возврат']] : [['i', '소재·사이즈'], ['r', '사진후기'], ['q', 'Q&A'], ['d', '배송·교환']]).map(([k, l]) => <button key={k} role="tab" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
         <div className="tp">{T[tab]}</div>
       </div>
       <div className="sec"><div className="sec-h"><h2>{ru ? 'Похожие товары' : '관련 상품'}</h2></div><div className="grid g4">{related.map((x) => <ProductCard key={x.id} p={x} D={D} />)}</div></div>
