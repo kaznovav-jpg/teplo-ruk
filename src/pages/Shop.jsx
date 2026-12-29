@@ -105,15 +105,16 @@ const { lang } = useLanguage()
 export function Product() {
   const { lang } = useLanguage()
   const { id } = useParams(), nav = useNavigate(), { addCart, toast, products } = useApp()
-  const originalProduct = products.find((x) => x.id === id) || products[0]
+  const productsList = Array.isArray(products) ? products : []
+  const originalProduct = productsList.find((x) => x.id === id) || productsList[0] || null
 
 const p = {
-  ...originalProduct,
-  images: Array.isArray(originalProduct.images) ? originalProduct.images : [],
-  colors: Array.isArray(originalProduct.colors) ? originalProduct.colors : [],
-  sizes: Array.isArray(originalProduct.sizes) ? originalProduct.sizes : [],
-  badges: Array.isArray(originalProduct.badges) ? originalProduct.badges : [],
-  sizeTable: Array.isArray(originalProduct.sizeTable) ? originalProduct.sizeTable : []
+  ...(originalProduct || {}),
+  images: Array.isArray(originalProduct?.images) ? originalProduct.images : [],
+  colors: Array.isArray(originalProduct?.colors) ? originalProduct.colors : [],
+  sizes: Array.isArray(originalProduct?.sizes) ? originalProduct.sizes : [],
+  badges: Array.isArray(originalProduct?.badges) ? originalProduct.badges : [],
+  sizeTable: Array.isArray(originalProduct?.sizeTable) ? originalProduct.sizeTable : []
 }
   const ru = lang === 'ru'
   const fallbackNames = { kokoshnik: 'Кокошник', '일번': 'Изделие № 1', nomer1: 'Изделие № 1' }
@@ -143,7 +144,7 @@ const p = {
     if (qty > availableStock) { toast(ru ? `Доступно только ${availableStock} шт.` : `재고는 ${availableStock}개입니다.`); return }
     addCart({ pid: p.id, color, size, qty })
   }
-  const related = products.filter((x) => x.id !== p.id && (x.cat === p.cat || x.artist === p.artist)).slice(0, 4)
+  const related = productsList.filter((x) => x.id !== p.id && (x.cat === p.cat || x.artist === p.artist)).slice(0, 4)
   const T = {
     i: <><table><tbody><tr><th>{ru ? 'Материал' : '소재'}</th><td>{ru ? (materialNamesRu[p.material] || p.material) : p.material}</td></tr><tr><th>{ru ? 'Уход' : '세탁법'}</th><td>{careText}</td></tr></tbody></table>
       <h3 style={{ margin: '20px 0 8px' }}>{ru ? 'Таблица размеров' : '사이즈표'}</h3>
@@ -152,6 +153,12 @@ const p = {
     q: <ul className="qa"><li><b>{ru ? 'Возможно ли изготовление на заказ?' : 'Q. 주문제작도 가능한가요?'}</b><p className="muted">{ru ? 'Да. Отправьте запрос через кнопку «Индивидуальный заказ».' : 'A. 가능합니다. 주문제작 문의 버튼으로 요청해 주세요.'}</p></li><li><b>{ru ? 'Есть ли подарочная упаковка?' : 'Q. 선물 포장이 되나요?'}</b><p className="muted">{ru ? 'По умолчанию отправляем в обычной упаковке. По поводу подарочной упаковки свяжитесь с нами.' : 'A. 기본 포장으로 발송되며, 선물 포장은 문의 시 안내드려요.'}</p></li></ul>,
     d: <>{ru ? <><p>Доставка: {won(SHIP)}. Бесплатно при заказе от {won(FREE_SHIP)}.</p><p>Обмен и возврат возможны в течение 7 дней после получения. Для изделий на заказ отмена и изменение после начала изготовления затруднены.</p></> : <><p>배송비 {won(SHIP)} ({won(FREE_SHIP)} 이상 무료). 제작 기간 포함 영업일 기준 2~14일 소요됩니다.</p><p>수령 후 7일 이내 교환·반품 가능하나, 주문제작 상품은 제작 시작 후 변경·취소가 어렵습니다.</p></>}</>,
   }
+  if (!originalProduct) return (
+    <div className="wrap empty">
+      <p>{ru ? 'Загружаем информацию о товаре…' : '상품 정보를 불러오는 중…'}</p>
+      <Link className="btn" to="/category?c=all">{ru ? 'Вернуться к товарам' : '상품 목록으로'}</Link>
+    </div>
+  )
   return (
     <div className="wrap">
       <Crumb items={[<Link to={`/category?c=${p.cat}`}>{ru ? (categoryNamesRu[p.cat] || 'Товары') : (CATS.find((c) => c[0] === p.cat)?.[1] || '상품')}</Link>, productName]} />
